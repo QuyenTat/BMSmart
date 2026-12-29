@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Đang chuyển hướng...</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+      background-color: #f8f9fa;
+      color: #333;
+      text-align: center;
+    }
+    .container { max-width: 400px; width: 100%; }
+    .loader {
+      border: 4px solid #e9ecef;
+      border-top: 4px solid #0066cc;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 20px;
+      background-color: #0066cc;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 14px;
+    }
+    .note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #666;
+      display: none;
+    }
+  </style>
+
+  <script>
+    // ================= KHU VỰC NHẬP LINK CỦA BẠN (CHỈ CẦN SỬA Ở ĐÂY) =================
+    // Hiện đang điền sẵn link test không chặn kết nối. Khi dùng thật, bạn thay bằng link App Store / Google Play.
+    const CONFIG = {
+    IOS:     "itms-apps://https://apple.com", // Mở thẳng ứng dụng App Store trên iPhone/iPad
+    ANDROID: "market://details?id=vn.com.bmsc.mts",         // Mở thẳng ứng dụng Google Play trên Android
+    OTHER:   "https://bmsc.com.vn"                          // Link cho Máy tính Windows / Mac
+    };
+    // ==================================================================================
+
+    function getTargetUrl() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera || "";
+      const platform = navigator.platform || "";
+
+      // 1. Nhận diện Android (điện thoại, máy tính bảng Android, HarmonyOS)
+      if (/android|harmonyos/i.test(ua)) {
+        return CONFIG.ANDROID;
+      }
+
+      // 2. Nhận diện iOS & iPadOS (bao gồm iPad bật chế độ trang web cho máy tính)
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isIPadOS = (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isIOS || isIPadOS) {
+        return CONFIG.IOS;
+      }
+
+      // 3. Các thiết bị còn lại (Windows, macOS, Linux...)
+      return CONFIG.OTHER;
+    }
+
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || "";
+      return /Zalo|FBAN|FBAV|Instagram|Line|MicroMessenger|TikTok/i.test(ua);
+    }
+
+    const targetUrl = getTargetUrl();
+
+    // Sử dụng window.top để thoát khỏi khung Preview (iframe) và chuyển hướng trực tiếp
+    try {
+      window.top.location.replace(targetUrl);
+    } catch (e) {
+      try {
+        window.location.replace(targetUrl);
+      } catch (err) {
+        window.location.href = targetUrl;
+      }
+    }
+  </script>
+
+  <!-- Dự phòng nếu trình duyệt tắt JavaScript hoàn toàn -->
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=https://bmsc.com.vn">
+  </noscript>
+</head>
+<body>
+  <div class="container">
+    <div class="loader"></div>
+    <p>Đang tự động chuyển hướng đến trang phù hợp với thiết bị của bạn...</p>
+    <a id="fallback-link" class="btn" href="#" target="_top">Tiếp tục ngay</a>
+    <p id="inapp-note" class="note">
+      Nếu trang không tự mở ứng dụng, hãy bấm vào biểu tượng <b>⋮</b> hoặc <b>•••</b> ở góc màn hình và chọn <b>"Mở bằng trình duyệt"</b>.
+    </p>
+  </div>
+
+  <script>
+    // Tự động cập nhật link dự phòng cho nút bấm
+    document.getElementById("fallback-link").href = targetUrl;
+
+    // Hiển thị hướng dẫn nếu người dùng mở link trong ứng dụng Zalo / Facebook
+    if (isInAppBrowser()) {
+      document.getElementById("inapp-note").style.display = "block";
+    }
+  </script>
+</body>
+</html>
